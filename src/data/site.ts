@@ -1,0 +1,1 @@
+export const site={name:'ZONISHA',tagline:'PERFUMES',heroTitle:'Imagination',heroSub:'Extrait de Parfum 35 ML',heroText:'A luxury fragrance crafted to be remembered. Fresh, rich and long lasting — made for those who leave an impression.'};
