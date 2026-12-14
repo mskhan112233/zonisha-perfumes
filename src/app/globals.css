@@ -330,3 +330,122 @@ img{max-width:100%}
   .tiltCard,.card{transform:none;animation:none}
   .heroReflection{opacity:.12}
 }
+
+/* ============================================================
+   NEXT-LEVEL 3D — deeper scene, physics easing, depth layers
+   Transform/opacity only · reduced-motion + touch fallbacks below
+   ============================================================ */
+:root{
+  --ease-physics:cubic-bezier(.22,1.36,.36,1);
+  --ease-glide:cubic-bezier(.16,1,.3,1);
+  --ease-heavy:cubic-bezier(.65,0,.25,1);
+}
+@keyframes meshFlow{0%{background-position:0% 50%,100% 0%,50% 100%}50%{background-position:100% 50%,0% 100%,50% 0%}100%{background-position:0% 50%,100% 0%,50% 100%}}
+@keyframes sweepAcross{0%{transform:translateX(-130%) skewX(-18deg);opacity:0}18%{opacity:1}55%{transform:translateX(240%) skewX(-18deg);opacity:0}100%{transform:translateX(240%) skewX(-18deg);opacity:0}}
+@keyframes bottleSweep{0%,62%{transform:translateX(-160%) skewX(-16deg)}88%,100%{transform:translateX(260%) skewX(-16deg)}}
+@keyframes modal3d{from{opacity:0;transform:perspective(1100px) rotateY(-14deg) rotateX(7deg) translateY(34px) scale(.94)}60%{opacity:1}to{opacity:1;transform:perspective(1100px) rotateY(0) rotateX(0) translateY(0) scale(1)}}
+@keyframes drawer3d{from{transform:perspective(1200px) rotateY(9deg) translateX(102%)}to{transform:perspective(1200px) rotateY(0) translateX(0)}}
+@keyframes cardIn3d{from{opacity:0;transform:perspective(1200px) rotateX(16deg) translateY(46px) scale(.96)}to{opacity:1;transform:perspective(1200px) rotateX(0) translateY(0) scale(1)}}
+@keyframes glowPulse{0%,100%{opacity:.75;transform:translateZ(-90px) scale(1)}50%{opacity:1;transform:translateZ(-90px) scale(1.12)}}
+@keyframes imgZoomIn{from{transform:scale(1.14)}to{transform:scale(1)}}
+
+/* Animated gold gradient mesh behind hero + shop */
+.goldMesh{position:absolute;inset:-12%;pointer-events:none;opacity:.85;
+  background:
+    radial-gradient(46% 38% at 22% 30%,#c9a2272e,transparent 70%),
+    radial-gradient(42% 36% at 82% 22%,#2563eb38,transparent 70%),
+    radial-gradient(50% 42% at 58% 88%,#f6d3651f,transparent 72%);
+  background-size:180% 180%,170% 170%,190% 190%;
+  animation:meshFlow 18s ease-in-out infinite;
+  transform:translate(calc(var(--parX,0px)*-.6),calc(var(--parY,0px)*-.35));will-change:transform}
+.shop{position:relative}
+.shop::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background:
+    radial-gradient(38% 30% at 12% 8%,#c9a2271c,transparent 70%),
+    radial-gradient(40% 32% at 90% 42%,#2563eb22,transparent 70%),
+    radial-gradient(44% 34% at 50% 96%,#f6d36514,transparent 72%);
+  background-size:180% 180%,170% 170%,190% 190%;animation:meshFlow 22s ease-in-out infinite}
+.shop>*{position:relative;z-index:1}
+
+/* Cinematic light sweep across the hero */
+.lightSweep{position:absolute;top:-10%;bottom:-10%;left:0;width:34%;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg,transparent,#f6d36514 42%,#ffffff26 50%,#f6d36514 58%,transparent);
+  animation:sweepAcross 9s var(--ease-heavy) 1.6s infinite;will-change:transform,opacity}
+.heroText,.heroImg{position:relative;z-index:2}
+
+/* Scroll + pointer parallax depth (vars from useParallax) */
+.heroText{transform:translate(calc(var(--parX,0px)*.45),calc(var(--parY,0px)*-.55));opacity:var(--heroFade,1);will-change:transform,opacity}
+.heroImg{transform:translate(calc(var(--parX,0px)*-.35),calc(var(--parY,0px)*-.22));will-change:transform}
+.orbA{transform:translate(calc(var(--parX,0px)*-1.1),calc(var(--parY,0px)*.5))}
+.orbB{transform:translate(calc(var(--parX,0px)*.8),calc(var(--parY,0px)*.32))}
+.heroGlow{animation:glowPulse 5.5s ease-in-out infinite}
+
+/* Particles with real depth: far = small/blurred/slow, near = bright/sharp */
+.dust i.depth0{filter:blur(2.2px);opacity:0;animation-name:dust}
+.dust i.depth1{filter:blur(.8px)}
+.dust i.depth2{filter:none;box-shadow:0 0 10px #f6d365cc,0 0 22px #c9a22766}
+
+/* Bottle: periodic realistic glass light sweep + deeper float */
+.bottleSweep{position:absolute;top:-6%;bottom:-6%;left:0;width:42%;z-index:4;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,#ffffff38 48%,#ffe9a355 52%,transparent);
+  transform:translateX(-160%) skewX(-16deg);animation:bottleSweep 6.5s var(--ease-heavy) 2.2s infinite;will-change:transform}
+.tiltCard{transition:transform .7s var(--ease-physics),box-shadow .6s}
+.tiltWrap.tilting .tiltCard{transition:transform .1s linear;box-shadow:0 54px 100px #000d,0 0 72px #c9a22742,inset 0 1px 0 #ffffff55}
+.heroReflection{transform:translate(calc(var(--px,0px)*.35),0) scaleX(.97)}
+
+/* Section transitions: 3D rise-and-settle reveal */
+.reveal{transform:perspective(1200px) rotateX(10deg) translateY(38px) scale(.985);transform-origin:50% 100%;
+  transition:opacity .9s var(--ease-glide),transform .9s var(--ease-physics)}
+.reveal.revealed{transform:perspective(1200px) rotateX(0) translateY(0) scale(1)}
+.grid .reveal.revealed>.card{animation:cardIn3d .85s var(--ease-physics) both}
+
+/* Cards: image depth zoom follows cursor, body floats in Z */
+.card{transition:transform .65s var(--ease-physics),box-shadow .5s,border-color .5s}
+.card.tilting{transition:transform .1s linear,box-shadow .35s,border-color .35s}
+.cardImg img{transform:scale(1.02) translate(var(--ix,0px),var(--iy,0px));transition:transform .65s var(--ease-glide)}
+.card:hover .cardImg img{transform:scale(1.13) translate(var(--ix,0px),var(--iy,0px))}
+.cardImg::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .45s;
+  background:linear-gradient(115deg,transparent 30%,#ffffff2e 48%,transparent 62%);background-size:240% 100%;background-position:130% 0}
+.card:hover .cardImg::after{opacity:1;animation:badgeShine 1.15s var(--ease-glide)}
+.cardBody{transition:transform .55s var(--ease-physics)}
+.card:hover .cardBody{transform:translateZ(30px)}
+.card:hover .badge{transform:scale(1.1) translateZ(42px) rotate(-2deg)}
+
+/* Modal + drawer: true 3D entrances, image depth zoom */
+.modal{animation:modal3d .6s var(--ease-physics) both;transform-style:preserve-3d}
+.modalImg img{animation:imgZoomIn 1.1s var(--ease-glide) both}
+.drawer{animation:drawer3d .55s var(--ease-glide) both;transform-origin:100% 50%}
+.overlay{perspective:1200px}
+
+/* Buttons/chips: physics press + lift */
+.btn{transition:transform .35s var(--ease-physics),box-shadow .35s,background .3s}
+.btn:hover{transform:translateY(-3px) scale(1.015)}
+.btn:active{transform:translateY(1px) scale(.96)}
+.chip{transition:all .35s var(--ease-physics)}
+.chip.active{transform:translateY(-2px) scale(1.03)}
+.trust span{transition:border-color .3s,transform .4s var(--ease-physics),background .3s,box-shadow .3s}
+.trust span:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 22px #0007}
+.header{transition:padding .4s var(--ease-glide),background .4s,box-shadow .4s}
+.footer .logoMark{transition:transform .8s var(--ease-physics)}
+
+/* Touch: flat, no parallax transforms, keep gentle float + mesh */
+@media (hover:none){
+  .heroText,.heroImg,.orbA,.orbB,.goldMesh{transform:none}
+  .heroText{opacity:1}
+  .cardImg img,.card:hover .cardImg img{transform:scale(1.02)}
+  .lightSweep{display:none}
+  .bottleSweep{animation-duration:9s}
+}
+/* Reduced motion: everything still, fully readable */
+@media (prefers-reduced-motion: reduce){
+  .goldMesh,.lightSweep,.bottleSweep,.heroGlow,.shop::before{animation:none}
+  .lightSweep,.bottleSweep{display:none}
+  .heroText,.heroImg,.orbA,.orbB,.goldMesh,.heroReflection{transform:none;opacity:1}
+  .reveal,.reveal.revealed{transform:none}
+  .grid .reveal.revealed>.card,.modal,.drawer,.modalImg img{animation:none}
+  .cardImg img,.card:hover .cardImg img{transform:none}
+}
+/* Animation-fill fixes so parallax/tilt transforms are never overridden */
+.heroImg{animation:fadeUp 1.1s var(--ease) .35s backwards}
+.orbA,.orbB{animation:none}
+.grid .reveal.revealed>.card{animation:none}
