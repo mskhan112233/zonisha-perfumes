@@ -10,7 +10,7 @@ export default function ProductModal({product,onClose,onAdd}:{product:Product|nu
  if(!product)return null;
  return <div className='overlay' onClick={onClose}><div className='modal' onClick={e=>e.stopPropagation()}>
   <button className='close' onClick={onClose}>×</button>
-  {product.image&&<div className='modalImg'><Image src={product.image} alt={product.name} width={480} height={420}/></div>}<small>{product.category} • {product.size}</small><h2>{product.name}</h2><p>{product.notes}</p><p className='rating'>★ {product.rating.toFixed(1)}</p>
+  {product.image&&<div className='modalImg'><Image src={product.image} alt={product.name} width={480} height={420} loading='lazy' decoding='async'/></div>}<small>{product.category} • {product.size}</small><h2>{product.name}</h2><p>{product.notes}</p><p className='rating'>★ {product.rating.toFixed(1)}</p>
   <Price price={product.price} oldPrice={product.oldPrice}/>
   <div className='filters'>{['35 ML','50 ML','100 ML'].map(s=><button key={s} className={size===s?'chip active':'chip'} onClick={()=>setSize(s)}>{s}</button>)}</div>
   <Button onClick={()=>{onAdd(product,size);onClose();}}>Add to Cart</Button>

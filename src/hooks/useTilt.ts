@@ -6,7 +6,7 @@ import {useCallback,useEffect,useRef} from 'react';
  *  touch and reduced-motion stay flat. Transform/opacity only. */
 function useSpringVars<T extends HTMLElement>(vars:(x:number,y:number)=>Record<string,string>){
   const ref=useRef<T|null>(null);
-  const state=useRef({tx:0,ty:0,cx:0,cy:0,raf:0,running:false,active:false});
+  const state=useRef({tx:0,ty:0,cx:0,cy:0,raf:0,running:false,active:false,rect:null as DOMRect|null});
   const apply=useCallback(()=>{
     const el=ref.current; if(!el) return;
     const s=state.current;
@@ -20,8 +20,8 @@ function useSpringVars<T extends HTMLElement>(vars:(x:number,y:number)=>Record<s
   const start=useCallback(()=>{const s=state.current; if(!s.running){s.running=true;s.raf=requestAnimationFrame(apply);}},[apply]);
   const onPointerMove=useCallback((e:React.PointerEvent)=>{
     const el=ref.current; if(!el||e.pointerType!=='mouse') return;
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r=el.getBoundingClientRect();
+    if(!state.current.rect){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;state.current.rect=el.getBoundingClientRect();}
+    const r=state.current.rect;
     state.current.tx=(e.clientX-r.left)/r.width-.5;
     state.current.ty=(e.clientY-r.top)/r.height-.5;
     state.current.active=true;
@@ -31,7 +31,7 @@ function useSpringVars<T extends HTMLElement>(vars:(x:number,y:number)=>Record<s
     start();
   },[start]);
   const onPointerLeave=useCallback(()=>{
-    state.current.tx=0; state.current.ty=0; state.current.active=false; start();
+    state.current.tx=0; state.current.ty=0; state.current.active=false; state.current.rect=null; start();
   },[start]);
   useEffect(()=>()=>cancelAnimationFrame(state.current.raf),[]);
   return {ref,onPointerMove,onPointerLeave};

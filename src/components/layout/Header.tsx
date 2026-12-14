@@ -5,7 +5,7 @@ import {DISPLAY_NUMBER,WHATSAPP_NUMBER} from '@/data/products';
 export default function Header({count,onCart}:{count:number;onCart:()=>void}){
  const progress=useScrollProgress();
  const scrolled=useScrolled();
- return <header className={scrolled?'header scrolled':'header'}><div className='progress' style={{width:progress+'%'}}/>
+ return <header className={scrolled?'header scrolled':'header'}><div className='progress' style={{transform:`scaleX(${progress/100})`}}/>
   <a className='logo' href='#top'><span className='logoMark'>Z</span><span>ZONISHA<small>PERFUMES</small></span></a>
   <nav className='nav'><a href='#top'>Main Product</a><a href='#shop'>Shop 26</a></nav>
   <div className='headerActions'>

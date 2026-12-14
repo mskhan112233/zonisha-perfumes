@@ -449,3 +449,32 @@ img{max-width:100%}
 .heroImg{animation:fadeUp 1.1s var(--ease) .35s backwards}
 .orbA,.orbB{animation:none}
 .grid .reveal.revealed>.card{animation:none}
+
+/* ===== Performance pass: smooth + quick, beauty kept ===== */
+.progress{transform-origin:0 50%;will-change:auto}
+.header,.mobileBar,.overlay,.trust span,.btn-outline{backdrop-filter:none;-webkit-backdrop-filter:none}
+.header{background:rgba(7,11,20,.97)}
+.mobileBar{background:rgba(7,11,20,.97)}
+.overlay{background:rgba(3,6,12,.82)}
+.goldMesh,.shop::before{animation:none;background-size:100% 100%}
+.lightSweep{display:none}
+.heroGlow{filter:none;animation:none;opacity:.8}
+.dust i.depth0,.dust i.depth1{filter:none}
+.dust i.depth2{box-shadow:0 0 8px #f6d365aa}
+.floorShadow{filter:none}
+.orb{filter:none}
+.reveal,.card,.heroText,.heroImg,.goldMesh,.bottleSweep{will-change:auto}
+.tiltCard{will-change:transform;box-shadow:0 24px 48px #000b,0 0 36px #c9a22726}
+.tiltWrap.tilting .tiltCard{box-shadow:0 30px 60px #000c,0 0 44px #c9a22733}
+.card{box-shadow:0 10px 24px #0008}
+.card:hover{box-shadow:0 18px 36px #000a,0 0 24px #c9a22722}
+.modal{box-shadow:0 24px 54px #000c}
+.drawer{box-shadow:-16px 0 40px #000b}
+.hero.offscreen *,.hero.offscreen{animation-play-state:paused!important}
+.grid .reveal{content-visibility:auto;contain-intrinsic-size:auto 460px}
+@media (max-width:900px),(hover:none){
+  .dust,.orb,.bottleSweep{display:none}
+  .tiltCard{animation:floaty 6s ease-in-out infinite}
+  .letterReveal span{animation-duration:.6s}
+  .card,.card:hover{box-shadow:0 8px 20px #0008}
+}
