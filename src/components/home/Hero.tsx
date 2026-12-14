@@ -6,7 +6,9 @@ import Button from '@/components/ui/Button';
 import Price from '@/components/ui/Price';
 import {whatsappLink} from '@/lib/format';
 export default function Hero({onAdd}:{onAdd:()=>void}){
+ const dust=Array.from({length:22},(_,i)=>({left:(i*47)%100,size:3+(i%4)*2,dur:7+(i%7)*1.6,delay:(i%11)*0.9}));
  return <section className='hero' id='top'>
+  <div className='dust' aria-hidden='true'>{dust.map((d,i)=><i key={i} style={{left:d.left+'%',width:d.size,height:d.size,animationDuration:d.dur+'s',animationDelay:d.delay+'s'}}/>)}</div>
   <div className='heroText'><p className='eyebrow'>ZONISHA PERFUMES — MAIN PRODUCT</p>
    <h1>{site.heroTitle}</h1><h2>{site.heroSub}</h2><p>{site.heroText}</p>
    <Price price={mainProduct.price} oldPrice={mainProduct.oldPrice}/>
