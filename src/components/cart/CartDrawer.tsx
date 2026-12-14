@@ -5,7 +5,7 @@ export default function CartDrawer({open,items,total,onClose,setQty,remove}:{ope
  if(!open)return null;
  const delivery=items.length?250:0;
  const msg='Assalam o Alaikum! I want to order:\n'+items.map(i=>`- ${i.product.name} (${i.size}) x ${i.qty} = ${formatPrice(i.product.price*i.qty)}`).join('\n')+`\nDelivery: ${formatPrice(delivery)}\nTotal: ${formatPrice(total+delivery)}`;
- return <div className='overlay' onClick={onClose}><aside className='drawer' onClick={e=>e.stopPropagation()}>
+ return <div className='overlay drawerWrap' onClick={onClose}><aside className='drawer' onClick={e=>e.stopPropagation()}>
   <button className='close' onClick={onClose}>×</button><h2>Your Cart</h2>
   {!items.length?<p>Your cart is empty.</p>:items.map(i=><div className='cartRow' key={i.product.id+i.size}>
    <div><strong>{i.product.name}</strong><small>{i.size} • {formatPrice(i.product.price)}</small></div>

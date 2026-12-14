@@ -22,7 +22,12 @@ export default function Hero({onAdd}:{onAdd:()=>void}){
    <div className='trust'><span>Long Lasting</span><span>Cash on Delivery</span><span>All Pakistan Delivery</span></div>
   </div>
   <div className='heroImg tiltWrap' ref={tilt.ref} onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
-   <div className='tiltCard'><Image src={imaginationImage} alt='Zonisha Imagination Extrait de Parfum 35 ML' width={420} height={760} priority/></div>
+   <div className='heroStage'>
+    <div className='heroGlow' aria-hidden='true'/>
+    <div className='tiltCard'><Image src={imaginationImage} alt='Zonisha Imagination Extrait de Parfum 35 ML' width={420} height={760} priority/><span className='glassShine' aria-hidden='true'/></div>
+    <div className='heroReflection' aria-hidden='true'><Image src={imaginationImage} alt='' width={420} height={760}/></div>
+    <div className='floorShadow' aria-hidden='true'/>
+   </div>
   </div>
  </section>;
 }
