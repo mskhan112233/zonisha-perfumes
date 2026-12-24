@@ -4,7 +4,7 @@ Luxury perfume website built with Next.js + TypeScript.
 
 - Main product: Imagination — Extrait de Parfum 35 ML
 - 25 more perfume products (26 total)
-- WhatsApp order: 03033066369
+- WhatsApp order: 03489598925
 
 ## Run
 ```bash

@@ -1,1 +1,1 @@
-export default function MobileBar({count,onCart}:{count:number;onCart:()=>void}){return <nav className='mobileBar'><a href='#shop'>Shop</a><button onClick={onCart}>Cart ({count})</button><a href='https://wa.me/923033066369' target='_blank' rel='noreferrer'>WhatsApp</a></nav>}
+export default function MobileBar({count,onCart}:{count:number;onCart:()=>void}){return <nav className='mobileBar'><a href='#shop'>Shop</a><button onClick={onCart}>Cart ({count})</button><a href='https://wa.me/923489598925' target='_blank' rel='noreferrer'>WhatsApp</a></nav>}

@@ -1,7 +1,7 @@
 import {imaginationImage} from './imaginationImage';
 import type { Product } from '@/types/product';
-export const WHATSAPP_NUMBER='923033066369';
-export const DISPLAY_NUMBER='0303-3066369';
+export const WHATSAPP_NUMBER='923489598925';
+export const DISPLAY_NUMBER='0348-9598925';
 export const products: Product[] = [
   {id:1,name:"Imagination",category:"Unisex",notes:"Bergamot, Ginger, Amber",price:3499,oldPrice:4999,size:"35 ML",color:"#0ea5e9",badge:"Main Product",rating:4.9,image:imaginationImage},
   {id:2,name:"Royal Oud",category:"Men",notes:"Oud, Leather, Amber",price:3999,oldPrice:5499,size:"50 ML",color:"#92400e",badge:"Bestseller",rating:4.8,image:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=500&q=70&auto=format&fit=crop"},
