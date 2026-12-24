@@ -6,6 +6,9 @@ Luxury perfume website built with Next.js + TypeScript.
 - 25 more perfume products (26 total)
 - WhatsApp order: 03489598925
 
+## Admin
+Open `/admin` and sign in with username `admin` and password `admin` to add, edit, delete or reset products. Saved changes show on the main page in the same browser (static site, no backend).
+
 ## Run
 ```bash
 npm install

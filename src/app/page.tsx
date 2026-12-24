@@ -11,22 +11,24 @@ const ProductModal=dynamic(()=>import('@/components/shop/ProductModal'));
 const CartDrawer=dynamic(()=>import('@/components/cart/CartDrawer'));
 import {useCart} from '@/hooks/useCart';
 import {useProductFilter} from '@/hooks/useProductFilter';
+import {useProducts} from '@/hooks/useProducts';
 import Reveal from '@/components/ui/Reveal';
 import Divider from '@/components/ui/Divider';
-import {mainProduct} from '@/data/products';
 import type {Product} from '@/types/product';
 export default function Home(){
  const cart=useCart();
- const filter=useProductFilter();
+ const allProducts=useProducts();
+ const mainProduct=allProducts[0];
+ const filter=useProductFilter(allProducts);
  const [selected,setSelected]=useState<Product|null>(null);
  const [toast,setToast]=useState('');
  const add=(p:Product,size?:string)=>{cart.add(p,size);setToast(p.name+' added to cart');setTimeout(()=>setToast(''),2200);};
  return <main>
-  <Header count={cart.count} onCart={()=>cart.setOpen(true)}/>
-  <Hero onAdd={()=>add(mainProduct)}/>
+  <Header count={cart.count} shopCount={allProducts.length} onCart={()=>cart.setOpen(true)}/>
+  <Hero product={mainProduct} onAdd={()=>add(mainProduct)}/>
   <Divider/>
   <section className='shop' id='shop'>
-   <Reveal><p className='eyebrow'>THE COLLECTION</p><h2>Shop All 26 Perfumes</h2></Reveal>
+   <Reveal><p className='eyebrow'>THE COLLECTION</p><h2>Shop All {allProducts.length} Perfumes</h2></Reveal>
    <input className='search' placeholder='Search perfume...' value={filter.query} onChange={e=>filter.setQuery(e.target.value)}/>
    <CategoryFilter value={filter.category} onChange={filter.setCategory}/>
    <ProductGrid key={filter.category} products={filter.filtered} onAdd={p=>add(p)} onView={setSelected}/>
