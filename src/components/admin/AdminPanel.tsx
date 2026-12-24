@@ -26,6 +26,10 @@ type Draft = {
   image: string;
   keepEmbeddedImage: boolean;
   embeddedImage?: string;
+  pickedImage?: string;
+  originalImage: string;
+  originalKeepEmbeddedImage: boolean;
+  originalEmbeddedImage?: string;
 };
 
 function toDraft(p: Product): Draft {
@@ -44,6 +48,9 @@ function toDraft(p: Product): Draft {
     image: embedded ? '' : p.image || '',
     keepEmbeddedImage: Boolean(embedded),
     embeddedImage: embedded,
+    originalImage: embedded ? '' : p.image || '',
+    originalKeepEmbeddedImage: Boolean(embedded),
+    originalEmbeddedImage: embedded,
   };
 }
 
@@ -61,7 +68,56 @@ function blankDraft(nextId: number): Draft {
     rating: '5.0',
     image: '',
     keepEmbeddedImage: false,
+    originalImage: '',
+    originalKeepEmbeddedImage: false,
   };
+}
+
+/**
+ * Prepare a gallery photo for localStorage: shrink to at most 900px and
+ * re-encode as JPEG, stepping down further if still large, so one photo
+ * cannot blow the browser storage quota. Aspect ratio is preserved.
+ */
+async function prepareImage(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('That file is not an image. Please choose a photo from your gallery.');
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    throw new Error('That photo is too large. Please choose a smaller photo.');
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('That image could not be opened. Please choose another photo.'));
+      el.src = url;
+    });
+    const steps: Array<[number, number]> = [
+      [900, 0.82],
+      [720, 0.76],
+      [560, 0.68],
+      [440, 0.6],
+    ];
+    let result = '';
+    for (const [maxSide, quality] of steps) {
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Image could not be prepared in this browser. Please try again.');
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      result = canvas.toDataURL('image/jpeg', quality);
+      if (result.length <= 420_000) break;
+    }
+    if (!result) throw new Error('Image could not be prepared. Please choose another photo.');
+    return result;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 export default function AdminPanel() {
@@ -75,6 +131,9 @@ export default function AdminPanel() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [formError, setFormError] = useState('');
+  const [imageError, setImageError] = useState('');
+  const [imageBusy, setImageBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [message, setMessage] = useState('');
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -143,6 +202,7 @@ export default function AdminPanel() {
     setDraft(toDraft(p));
     setIsNew(false);
     setFormError('');
+    setImageError('');
   };
 
   const startAdd = () => {
@@ -150,6 +210,31 @@ export default function AdminPanel() {
     setDraft(blankDraft(nextId));
     setIsNew(true);
     setFormError('');
+    setImageError('');
+  };
+
+  const closeDraft = () => {
+    setDraft(null);
+    setFormError('');
+    setImageError('');
+  };
+
+  const pickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !draft) return;
+    setImageBusy(true);
+    setImageError('');
+    try {
+      const prepared = await prepareImage(file);
+      setDraft((d) => (d ? { ...d, pickedImage: prepared, image: '' } : d));
+    } catch (err) {
+      setImageError(
+        err instanceof Error ? err.message : 'That image could not be used. Please choose another photo.',
+      );
+    } finally {
+      setImageBusy(false);
+    }
   };
 
   const saveDraft = (e: React.FormEvent) => {
@@ -167,6 +252,7 @@ export default function AdminPanel() {
       return setFormError('Rating must be between 0 and 5.');
 
     const image =
+      draft.pickedImage ||
       draft.image.trim() ||
       (draft.keepEmbeddedImage ? draft.embeddedImage : undefined);
     const product: Product = {
@@ -185,9 +271,14 @@ export default function AdminPanel() {
     const next = isNew
       ? [...list, product]
       : list.map((p) => (p.id === product.id ? product : p));
-    if (persist(next, isNew ? `${name} added. It is now on the main page.` : `${name} saved. Main page updated.`)) {
-      setDraft(null);
-      setFormError('');
+    if (saveProducts(next)) {
+      setList(next);
+      showMessage(isNew ? `${name} added. It is now on the main page.` : `${name} saved. Main page updated.`);
+      closeDraft();
+    } else {
+      setFormError(
+        'Could not save — this browser storage is full. Try a smaller photo, or remove a saved product photo, then save again. Your other edits are still here.',
+      );
     }
   };
 
@@ -261,8 +352,15 @@ export default function AdminPanel() {
   }
 
   const previewImage = draft
-    ? draft.image.trim() || (draft.keepEmbeddedImage ? draft.embeddedImage : '')
+    ? draft.pickedImage ||
+      draft.image.trim() ||
+      (draft.keepEmbeddedImage ? draft.embeddedImage : '')
     : '';
+  const imageChangedFromOriginal = draft
+    ? Boolean(draft.pickedImage) ||
+      draft.image !== draft.originalImage ||
+      draft.keepEmbeddedImage !== draft.originalKeepEmbeddedImage
+    : false;
 
   return (
     <main className="adminShell">
@@ -355,7 +453,7 @@ export default function AdminPanel() {
       </section>
 
       {draft && (
-        <div className="adminOverlay" onClick={() => setDraft(null)}>
+        <div className="adminOverlay" onClick={closeDraft}>
           <form
             className="adminCard adminForm"
             onSubmit={saveDraft}
@@ -369,19 +467,100 @@ export default function AdminPanel() {
               <button
                 className="adminClose"
                 type="button"
-                onClick={() => setDraft(null)}
+                onClick={closeDraft}
                 aria-label="Close"
               >
                 ×
               </button>
             </div>
 
-            {previewImage && (
-              <div className="adminPreview">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewImage} alt="" />
+            <div className="adminImageBlock">
+              <div
+                className="adminPreview"
+                style={{
+                  background: `linear-gradient(160deg, ${draft.color}55, #0b1220)`,
+                }}
+              >
+                {previewImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={previewImage} alt="" />
+                ) : (
+                  <span className="adminPreviewEmpty">
+                    <b>Z</b>
+                    <small>No image yet</small>
+                  </span>
+                )}
               </div>
-            )}
+              <input
+                ref={fileInputRef}
+                className="adminFileInput"
+                type="file"
+                accept="image/*"
+                onChange={pickImage}
+                aria-label="Choose product image from gallery"
+                tabIndex={-1}
+              />
+              <div className="adminImageActions">
+                <button
+                  className="adminChangeImage"
+                  type="button"
+                  disabled={imageBusy}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <span aria-hidden="true">▣</span>
+                  {imageBusy
+                    ? 'Preparing image…'
+                    : previewImage
+                      ? 'Change Image'
+                      : 'Add Image'}
+                </button>
+                {draft.pickedImage ? (
+                  <button
+                    className="adminGhost adminImageSecondary"
+                    type="button"
+                    disabled={imageBusy}
+                    onClick={() => setDraft({ ...draft, pickedImage: undefined })}
+                  >
+                    Undo New Image
+                  </button>
+                ) : previewImage ? (
+                  <button
+                    className="adminGhost adminImageSecondary"
+                    type="button"
+                    disabled={imageBusy}
+                    onClick={() =>
+                      setDraft({ ...draft, image: '', keepEmbeddedImage: false })
+                    }
+                  >
+                    Remove Image
+                  </button>
+                ) : imageChangedFromOriginal ? (
+                  <button
+                    className="adminGhost adminImageSecondary"
+                    type="button"
+                    disabled={imageBusy}
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        image: draft.originalImage,
+                        keepEmbeddedImage: draft.originalKeepEmbeddedImage,
+                        embeddedImage: draft.originalEmbeddedImage,
+                        pickedImage: undefined,
+                      })
+                    }
+                  >
+                    Restore Original
+                  </button>
+                ) : null}
+              </div>
+              <p className="adminImageHint">
+                Tap Change Image, choose a photo from your gallery, check the
+                preview, then tap Save Changes.
+              </p>
+              {imageError && (
+                <p className="adminError" role="alert">{imageError}</p>
+              )}
+            </div>
 
             <label className="adminField">
               <span>Product name</span>
@@ -475,15 +654,13 @@ export default function AdminPanel() {
             </div>
 
             <label className="adminField">
-              <span>Image link</span>
+              <span>Or paste image link (optional)</span>
               <input
                 value={draft.image}
-                onChange={(e) => setDraft({ ...draft, image: e.target.value })}
-                placeholder={
-                  draft.keepEmbeddedImage
-                    ? 'Current bottle photo is saved — paste a link only to change it'
-                    : 'Paste image link (optional)'
+                onChange={(e) =>
+                  setDraft({ ...draft, image: e.target.value, pickedImage: undefined })
                 }
+                placeholder="Paste image link only if you do not upload a photo"
               />
             </label>
 
@@ -505,10 +682,10 @@ export default function AdminPanel() {
             )}
 
             <div className="adminFormActions">
-              <button className="adminGhost" type="button" onClick={() => setDraft(null)}>
+              <button className="adminGhost" type="button" onClick={closeDraft}>
                 Cancel
               </button>
-              <button className="adminPrimary slim" type="submit">
+              <button className="adminPrimary slim" type="submit" disabled={imageBusy}>
                 {isNew ? 'Add Product' : 'Save Changes'}
               </button>
             </div>

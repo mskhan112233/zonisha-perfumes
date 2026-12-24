@@ -182,3 +182,30 @@
   .adminRow{grid-template-columns:54px minmax(0,1fr)}
   .adminEdit,.adminDelete{font-size:14px;padding:10px 8px}
 }
+
+/* Image change — preview, big gold button, undo/remove/restore */
+.adminImageBlock{min-width:0;margin-bottom:20px}
+.adminImageBlock .adminPreview{margin-bottom:12px;position:relative}
+.adminPreviewEmpty{height:100%;display:grid;place-content:center;justify-items:center;gap:4px;color:var(--gold2)}
+.adminPreviewEmpty b{font-family:Georgia,serif;font-size:52px;line-height:1}
+.adminPreviewEmpty small{color:var(--muted);font-size:14px;font-weight:650}
+.adminFileInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.adminImageActions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;min-width:0}
+.adminImageActions>*:only-child{grid-column:1/-1}
+.adminChangeImage{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-width:0;min-height:54px;padding:13px 16px;border:0;border-radius:16px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:#141005;
+  font:inherit;font-size:16px;font-weight:850;cursor:pointer;text-align:center;
+  box-shadow:0 10px 26px #c9a22740;transition:transform .2s var(--ease),box-shadow .2s}
+.adminChangeImage span{font-size:20px;line-height:1}
+.adminChangeImage:hover{transform:translateY(-1px);box-shadow:0 14px 32px #c9a22755}
+.adminChangeImage:active{transform:scale(.98)}
+.adminChangeImage:disabled{opacity:.65;cursor:wait;transform:none}
+.adminImageSecondary{min-height:54px;border-radius:16px;padding:12px 12px}
+.adminImageSecondary:disabled{opacity:.65;cursor:wait}
+.adminImageHint{margin:10px 2px 0;color:var(--muted);font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.adminImageBlock .adminError{margin:12px 0 0}
+@media(max-width:360px){
+  .adminImageActions{grid-template-columns:minmax(0,1fr)}
+  .adminChangeImage,.adminImageSecondary{width:100%}
+}
